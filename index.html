@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HYPERcubus | Tarjeta de presentación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Paleta del brandbook HYPERcubus */
+    --cian-1: #c8edff; --cian-2: #00b2fc;
+    --lila-1: #e6e0ff; --lila-2: #9e7ffd;
+    --magenta: #d751a3; --azul: #008bff;
+    --durazno-1: #ffeae7; --durazno-2: #ff9899;
+    --lima-1: #e0f4c6; --lima-2: #aff04d;
+    --menta-1: #bbedde; --menta-2: #00c59d;
+
+    --bg: #F3F1FD;
+    --ink: #000000;
+    --muted: #4B4766;
+    --btn-bg: #FFFFFF;
+    --btn-ink: #000000;
+    --btn-border: rgba(0, 0, 0, .12);
+    --btn-hover: #E6E0FF;
+    --card-line: rgba(0, 0, 0, 0);
+    --focus: #9e7ffd;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000; --ink: #FFFFFF; --muted: #B3ACD9;
+      --btn-bg: #121018; --btn-ink: #FFFFFF; --btn-border: rgba(255, 255, 255, .16); --btn-hover: #221C38;
+      --card-line: rgba(255, 255, 255, .14);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #000000; --ink: #FFFFFF; --muted: #B3ACD9;
+    --btn-bg: #121018; --btn-ink: #FFFFFF; --btn-border: rgba(255, 255, 255, .16); --btn-hover: #221C38;
+    --card-line: rgba(255, 255, 255, .14);
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0; min-height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: "Aileron", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: min(100%, 38rem); padding: 2rem 1.25rem 2.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- Tarjeta ---------- */
+  .scene { perspective: 1600px; container-type: inline-size; }
+  .card {
+    position: relative; width: 100%; aspect-ratio: 1.7 / 1;
+    transform-style: preserve-3d;
+    transition: transform .85s cubic-bezier(.2, .75, .2, 1);
+  }
+  .card.is-flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 3.4cqi; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 0 0 1px var(--card-line), 0 2.4cqi 6cqi -2cqi rgba(40, 20, 90, .45);
+  }
+
+  /* Frente: negro, como pide la marca */
+  .front { background: #000000; color: #FFFFFF; }
+  .front canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .explore {
+    position: absolute; inset: 0; z-index: 2;
+    margin: 0; padding: 0; border: 0; background: transparent;
+    cursor: grab; touch-action: none; border-radius: inherit;
+  }
+  .explore:active { cursor: grabbing; }
+  .explore:focus-visible { outline: 2px solid var(--lila-2); outline-offset: -6px; }
+
+  .info {
+    --g1: var(--durazno-1); --g2: var(--durazno-2);
+    position: absolute; left: 6cqi; top: 6cqi; width: 56%; bottom: 17cqi; z-index: 1;
+    display: flex; flex-direction: column; gap: 1.5cqi;
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events: none;
+  }
+  .info.swap { opacity: 0; transform: translateY(1.6cqi); }
+  .chip { display: flex; align-items: center; gap: 1.2cqi; margin: 0; font-size: 2.2cqi; font-weight: 400; letter-spacing: .02em; color: rgba(255, 255, 255, .78); min-height: 1em; }
+  .chip svg { width: 2.4cqi; height: 2.4cqi; flex: none; color: var(--g2); }
+  .chip:empty { visibility: hidden; }
+  .headline {
+    margin: 0; font-weight: 700; font-size: 4.4cqi; line-height: 1.1; letter-spacing: -.01em; text-wrap: balance;
+    background: linear-gradient(90deg, var(--g1), var(--g2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .headline.big { font-size: 10cqi; line-height: .95; letter-spacing: -.035em; }
+  .headline .box {
+    display: inline-block; padding: 0 1.1cqi; border-radius: 1.2cqi;
+    background: var(--magenta); color: #FFFFFF;
+    -webkit-background-clip: border-box; background-clip: border-box;
+  }
+  .body { margin: 0; font-size: 2.75cqi; font-weight: 300; line-height: 1.4; color: rgba(255, 255, 255, .86); max-width: 32ch; }
+
+
+  .content { display: flex; flex-direction: column; gap: 1.6cqi; }
+  .gt { background: linear-gradient(90deg, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.3cqi; }
+  .list li { display: flex; flex-direction: column; gap: .3cqi; }
+  .list .n { font-weight: 700; font-size: 3.1cqi; line-height: 1.15; }
+  .list .d { font-size: 2.35cqi; font-weight: 300; line-height: 1.3; color: rgba(255, 255, 255, .82); }
+  .bullets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1cqi; }
+  .bullets li { display: flex; gap: 1.4cqi; align-items: flex-start; font-size: 2.5cqi; font-weight: 300; line-height: 1.35; color: rgba(255, 255, 255, .86); }
+  .bullets svg { width: 2.4cqi; height: 2.4cqi; flex: none; margin-top: .35cqi; color: var(--g2); }
+  .stats { display: flex; gap: 3.6cqi; }
+  .stat b { display: block; font-size: 6.4cqi; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+  .stat span { display: block; margin-top: .6cqi; font-size: 2.2cqi; font-weight: 300; line-height: 1.25; color: rgba(255, 255, 255, .78); }
+  .note { margin: 0; font-size: 2.45cqi; font-weight: 300; line-height: 1.4; color: rgba(255, 255, 255, .84); }
+  .note strong { font-weight: 600; color: #FFFFFF; }
+
+  .front.is-intro .info, .front.is-intro .progress { opacity: 0; }
+  .progress { transition: opacity .5s ease; }
+  .cta {
+    position: absolute; left: 8cqi; right: 8cqi; top: 57%; z-index: 1; text-align: center;
+    pointer-events: none; transition: opacity .4s ease, transform .4s ease;
+  }
+  .front:not(.is-intro) .cta { opacity: 0; transform: translateY(2cqi); }
+  .cta-main { margin: 0; font-size: 2.7cqi; font-weight: 400; line-height: 1.35; color: #FFFFFF; text-wrap: balance; }
+  .cta-sub { margin: 1.2cqi 0 0; font-size: 2.2cqi; font-weight: 300; color: rgba(255, 255, 255, .66); }
+  .ping { position: relative; display: inline-block; vertical-align: .05em; margin-right: 1.6cqi; width: 1.6cqi; height: 1.6cqi; border-radius: 50%; background: var(--lila-2); }
+  .ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--lila-2); animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { from { transform: scale(1); opacity: .8; } to { transform: scale(3); opacity: 0; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  .front .logo { position: absolute; left: 6cqi; bottom: 5.6cqi; width: 23cqi; min-width: 60px; z-index: 1; color: #FFFFFF; pointer-events: none; transform: translateX(0); transition: left .8s cubic-bezier(.2, .75, .2, 1), bottom .8s cubic-bezier(.2, .75, .2, 1), width .8s cubic-bezier(.2, .75, .2, 1), transform .8s cubic-bezier(.2, .75, .2, 1); }
+  .front.is-intro .logo { left: 50%; bottom: 52%; width: 46cqi; transform: translateX(-50%); }
+  .logo svg { display: block; width: 100%; height: auto; }
+
+  .progress { position: absolute; right: 6cqi; bottom: 6.8cqi; width: 30%; z-index: 1; display: flex; gap: .55cqi; pointer-events: none; }
+  .seg { flex: 1; height: .7cqi; border-radius: 1cqi; background: rgba(255, 255, 255, .18); transition: background .3s ease; }
+  .seg.on { background: linear-gradient(90deg, var(--a), var(--b)); }
+  .seg.now { box-shadow: 0 0 1.2cqi var(--b); }
+
+  .flip {
+    position: absolute; top: 4.2cqi; right: 4.2cqi; z-index: 3;
+    width: max(34px, 7.2cqi); height: max(34px, 7.2cqi);
+    display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .3); color: #FFFFFF;
+  }
+  .flip:hover { background: rgba(255, 255, 255, .18); }
+  .flip:focus-visible { outline: 2px solid var(--lila-2); outline-offset: 2px; }
+  .flip svg { width: 50%; height: 50%; }
+
+  /* Reverso: lila claro con logo positivo */
+  .back {
+    background: #F6F4FF; color: #000000; transform: rotateY(180deg);
+    padding: 6cqi 6.5cqi 5.6cqi; display: grid; grid-template-rows: auto 1fr auto; gap: 2.4cqi;
+  }
+  .back .logo { width: 21cqi; min-width: 60px; color: #000000; }
+  .back .pitch { margin: 0; align-self: center; font-weight: 200; font-size: 4.6cqi; line-height: 1.15; letter-spacing: -.01em; max-width: 20ch; }
+  .back .pitch b {
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--magenta), var(--azul));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .back .foot { display: flex; justify-content: space-between; align-items: end; gap: 4cqi; font-size: 2.25cqi; font-weight: 400; line-height: 1.55; }
+  .back ul { list-style: none; margin: 0; padding: 0; }
+  .back li { display: flex; align-items: center; gap: 1.3cqi; }
+  .back .creds svg { width: 2.2cqi; height: 2.2cqi; flex: none; color: var(--lila-2); }
+  .back .contact { text-align: right; color: #2A2640; }
+  .back .contact li { justify-content: flex-end; }
+  .back .edge { position: absolute; right: 0; top: 0; bottom: 0; width: 1.3cqi; background: linear-gradient(180deg, var(--magenta), var(--azul)); }
+  .back .flip { background: rgba(158, 127, 253, .12); border-color: rgba(158, 127, 253, .45); color: #5B3FD0; right: 5cqi; }
+  .back .flip:hover { background: rgba(158, 127, 253, .22); }
+
+  /* ---------- Debajo de la tarjeta ---------- */
+  .hint { margin: 0; text-align: center; font-size: .9rem; font-weight: 300; color: var(--muted); min-height: 1.3em; }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: .55rem;
+    min-height: 3rem; padding: .75rem 1rem; border-radius: 999px;
+    border: 1px solid var(--btn-border); background: var(--btn-bg); color: var(--btn-ink);
+    font: 600 .95rem/1.1 "Aileron", "Inter", "Helvetica Neue", Arial, sans-serif; text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .btn:hover { background: var(--btn-hover); }
+  .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .btn svg { width: 1.15rem; height: 1.15rem; flex: none; }
+  .btn.primary { grid-column: 1 / -1; border: 0; color: #FFFFFF; background: linear-gradient(90deg, #C2408F, #0077E0); }
+  .btn.primary:hover { background: linear-gradient(90deg, #A9347C, #0066C2); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 1rem); padding: .7rem 1.1rem; border-radius: 999px;
+    background: #000000; color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .2); font-size: .9rem;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Celular: la tarjeta pasa a formato vertical para que el texto se lea bien */
+  @container (max-width: 460px) {
+    .card { aspect-ratio: 0.64 / 1; }
+    .face { border-radius: 5cqi; }
+    .info { left: 7cqi; right: 7cqi; top: 8cqi; width: auto; bottom: auto; gap: 2.4cqi; }
+    .content { gap: 3cqi; }
+    .list { gap: 3cqi; }
+    .list .n { font-size: 5cqi; }
+    .list .d { font-size: 3.9cqi; }
+    .bullets { gap: 2.2cqi; }
+    .bullets li { font-size: 4.1cqi; gap: 2.2cqi; }
+    .bullets svg { width: 3.8cqi; height: 3.8cqi; margin-top: .6cqi; }
+    .stats { gap: 6cqi; }
+    .stat b { font-size: 10.5cqi; }
+    .stat span { font-size: 3.5cqi; }
+    .note { font-size: 3.9cqi; }
+    .chip { font-size: 3.6cqi; gap: 2cqi; }
+    .chip svg { width: 3.8cqi; height: 3.8cqi; }
+    .headline { font-size: 7.6cqi; max-width: 80%; }
+    .headline.big { font-size: 16cqi; }
+    .headline .box { padding: 0 1.8cqi; border-radius: 2cqi; }
+    .body { font-size: 4.4cqi; max-width: none; }
+    .front .logo { left: 7cqi; bottom: 7cqi; width: 34cqi; }
+    .front.is-intro .logo { left: 50%; bottom: 54%; width: 66cqi; }
+    .cta { top: 50%; }
+    .cta-main { font-size: 4.4cqi; }
+    .cta-sub { font-size: 3.6cqi; margin-top: 2cqi; }
+    .ping { width: 2.6cqi; height: 2.6cqi; margin-right: 2.2cqi; }
+    .progress { right: 7cqi; bottom: 9.5cqi; width: 40%; gap: .9cqi; }
+    .seg { height: 1.1cqi; }
+    .flip { top: 6cqi; right: 6cqi; width: 11cqi; height: 11cqi; }
+    .back { padding: 9cqi 8cqi 8cqi; gap: 4cqi; }
+    .back .logo { width: 34cqi; }
+    .back .pitch { font-size: 8.4cqi; }
+    .back .foot { flex-direction: column; align-items: flex-start; gap: 4cqi; font-size: 3.7cqi; }
+    .back .creds svg { width: 3.6cqi; height: 3.6cqi; }
+    .back .contact { text-align: left; }
+    .back .contact li { justify-content: flex-start; }
+    .back .edge { width: 2cqi; }
+    .back .flip { right: 7cqi; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .card, .info, .front .logo, .cta { transition: none; } .ping::after { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="scene">
+    <div class="card" id="card">
+      <section class="face front is-intro" id="front">
+        <canvas id="cube" aria-hidden="true"></canvas>
+
+        <div class="info" id="info" aria-live="polite">
+          <p class="chip" id="chip"></p>
+          <div class="content" id="content"></div>
+        </div>
+
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="16.7 15.8 439.0 133.4" fill="currentColor" role="img" aria-label="HYPERcubus"><path d="M 395.99 146.96 L 395.95 146.94 L 396.03 146.94 Z M 451.85 123.32 L 396.86 146.59 L 396.86 101.33 Z M 396.86 99.16 L 396.86 65.22 L 453.68 42.51 L 453.68 121.88 Z M 394.85 101.21 L 394.85 146.48 L 339.5 123.46 Z M 394.85 65.34 L 394.85 99.04 L 338.04 121.88 L 338.36 42.64 Z M 394.85 63.17 L 339.95 41.11 L 394.85 18.45 Z M 396.86 18.34 L 451.93 41.04 L 396.86 63.05 Z M 396.38 15.95 L 395.99 15.79 L 336.35 40.41 L 336.01 124.2 L 396 149.15 L 455.7 123.88 L 455.7 40.41 Z M 396.38 15.95 "/><path d="M 65.57 74.01 L 54.36 74.01 L 54.36 50.86 L 27.94 50.86 L 27.94 74.01 L 16.65 74.01 L 16.65 17.56 L 27.94 17.56 L 27.94 41.86 L 54.36 41.86 L 54.36 17.56 L 65.57 17.56 Z M 65.57 74.01 "/><path d="M 109.91 74.01 L 98.7 74.01 L 98.7 52.17 L 78.74 17.56 L 91.5 17.56 L 104.67 42.19 L 117.43 17.56 L 129.87 17.56 L 109.91 52.17 Z M 109.91 74.01 "/><path d="M 173.55 35.15 C 173.55 29.84 170.77 27.3 166.84 26.73 C 165.62 26.56 163.9 26.48 161.85 26.48 L 153.75 26.48 L 153.75 43.82 L 161.85 43.82 C 163.9 43.82 165.62 43.74 166.84 43.58 C 170.77 43 173.55 40.47 173.55 35.15 M 185.41 35.15 C 185.41 45.54 178.38 51.35 170.2 52.33 C 167.41 52.66 165.29 52.74 162.02 52.74 L 153.75 52.74 L 153.75 74.01 L 142.46 74.01 L 142.46 17.56 L 162.02 17.56 C 165.29 17.56 167.41 17.64 170.2 17.97 C 178.79 18.96 185.41 24.76 185.41 35.15 "/><path d="M 240.71 74.01 L 199.97 74.01 L 199.97 17.56 L 239.89 17.56 L 239.89 26.4 L 211.26 26.4 L 211.26 41.29 L 237.84 41.29 L 237.84 50.2 L 211.26 50.2 L 211.26 65.09 L 240.71 65.09 Z M 240.71 74.01 "/><path d="M 275.96 42.84 C 277.93 42.84 279.32 42.84 280.55 42.76 C 285.05 42.35 288.64 40.14 288.64 34.66 C 288.64 29.18 285.62 27.21 281.2 26.64 C 279.89 26.48 278.5 26.4 276.46 26.4 L 268.19 26.4 L 268.19 42.84 Z M 301.9 74.01 L 289.54 74.01 C 288.15 70.16 287.34 66.73 286.77 61.41 C 286.03 55.36 283.73 51.68 279.16 51.35 C 277.6 51.27 276.21 51.27 274.74 51.27 L 268.19 51.27 L 268.19 74.01 L 256.91 74.01 L 256.91 17.56 L 277.52 17.56 C 280.79 17.56 282.92 17.64 285.7 17.97 C 293.88 18.95 300.51 23.21 300.51 32.95 C 300.51 40.22 296.17 44.8 289.46 46.69 C 295.03 48.81 297.15 53.48 297.8 59.77 C 298.54 66.64 299.61 70.82 301.9 74.01 "/><path d="M 114.84 115.73 L 111.77 115.73 C 110.34 108.39 105.52 103.88 97.78 103.88 C 90.27 103.88 82.06 110.05 82.06 122.93 C 82.06 136.51 89.56 142.75 97.46 142.75 C 104.18 142.75 109.87 138.8 111.37 131.54 L 114.45 131.54 C 112.71 140.23 105.92 145.28 97.23 145.28 C 86.96 145.28 78.74 137.54 78.74 123.4 C 78.74 109.73 87.51 101.43 97.94 101.43 C 107.18 101.43 113.58 107.2 114.84 115.73 "/><path d="M 160.9 144.18 L 157.9 144.18 L 157.9 135.25 L 156 139.59 C 152.77 143.46 148.42 145.28 143.52 145.28 C 135.07 145.28 130.01 140.54 129.06 133.04 C 128.83 130.9 128.75 129.48 128.75 126.09 L 128.75 102.54 L 131.75 102.54 L 131.75 125.29 C 131.75 127.82 131.83 129.72 132.07 131.85 C 132.86 138.33 136.57 142.68 143.92 142.68 C 151.27 142.68 157.9 137.46 157.9 125.61 L 157.9 102.54 L 160.9 102.54 Z M 160.9 144.18 "/><path d="M 211.62 123.4 C 211.62 112.81 206.33 103.96 196.38 103.96 C 188.48 103.96 181.68 108.54 181.68 121.74 L 181.68 125.85 C 181.68 138.72 189.27 142.75 195.66 142.75 C 204.99 142.75 211.62 135.09 211.62 123.4 M 214.94 122.93 C 214.94 137.86 205.86 145.28 195.66 145.28 C 190.84 145.28 187.13 143.86 184.05 140.54 L 181.68 135.64 L 181.68 144.18 L 178.68 144.18 L 178.68 86.11 L 181.68 86.11 L 181.68 111.31 L 184.13 106.65 C 187.53 102.86 191.4 101.43 196.69 101.43 C 207.91 101.43 214.94 110.44 214.94 122.93 "/><path d="M 260.76 144.18 L 257.76 144.18 L 257.76 135.25 L 255.86 139.59 C 252.62 143.46 248.28 145.28 243.38 145.28 C 234.93 145.28 229.87 140.54 228.92 133.04 C 228.68 130.9 228.61 129.48 228.61 126.09 L 228.61 102.54 L 231.61 102.54 L 231.61 125.29 C 231.61 127.82 231.69 129.72 231.93 131.85 C 232.71 138.33 236.43 142.68 243.78 142.68 C 251.12 142.68 257.76 137.46 257.76 125.61 L 257.76 102.54 L 260.76 102.54 Z M 260.76 144.18 "/><path d="M 304.53 114 L 301.45 114 C 299.87 107.28 296.23 103.96 289.91 103.96 C 284.38 103.96 279.88 107.2 279.88 112.65 C 279.88 118.11 284.23 120.24 290.62 121.74 C 300.18 123.95 304.93 127.11 304.93 134.14 C 304.93 141.09 298.84 145.28 290.55 145.28 C 282.57 145.28 275.93 141.33 274.9 131.85 L 277.98 131.85 C 279.25 139.91 284.38 142.75 290.78 142.75 C 296.79 142.75 301.84 139.83 301.84 134.3 C 301.84 129.01 298.61 126.64 289.36 124.43 C 282.57 122.77 276.8 120 276.8 112.89 C 276.8 106.18 282.25 101.43 290.07 101.43 C 298.92 101.43 303.42 106.89 304.53 114 "/></svg></div>
+        <div class="cta" id="cta">
+          <h1 class="sr">HYPERcubus, agencia de diseño estratégico</h1>
+          <p class="cta-main"><span class="ping" aria-hidden="true"></span>Toca o arrastra la tarjeta para descubrirnos</p>
+          <p class="cta-sub">5 caras: qué somos, qué hacemos, partners, trayectoria y por qué elegirnos.</p>
+        </div>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+
+        <button class="explore" id="explore" type="button" aria-label="Mostrar otro dato sobre HYPERcubus"></button>
+        <button class="flip" id="toBack" type="button" aria-label="Ver el reverso con los datos de contacto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button>
+      </section>
+
+      <section class="face back" id="back" inert>
+        <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="16.7 15.8 439.0 133.4" fill="currentColor" role="img" aria-label="HYPERcubus"><path d="M 395.99 146.96 L 395.95 146.94 L 396.03 146.94 Z M 451.85 123.32 L 396.86 146.59 L 396.86 101.33 Z M 396.86 99.16 L 396.86 65.22 L 453.68 42.51 L 453.68 121.88 Z M 394.85 101.21 L 394.85 146.48 L 339.5 123.46 Z M 394.85 65.34 L 394.85 99.04 L 338.04 121.88 L 338.36 42.64 Z M 394.85 63.17 L 339.95 41.11 L 394.85 18.45 Z M 396.86 18.34 L 451.93 41.04 L 396.86 63.05 Z M 396.38 15.95 L 395.99 15.79 L 336.35 40.41 L 336.01 124.2 L 396 149.15 L 455.7 123.88 L 455.7 40.41 Z M 396.38 15.95 "/><path d="M 65.57 74.01 L 54.36 74.01 L 54.36 50.86 L 27.94 50.86 L 27.94 74.01 L 16.65 74.01 L 16.65 17.56 L 27.94 17.56 L 27.94 41.86 L 54.36 41.86 L 54.36 17.56 L 65.57 17.56 Z M 65.57 74.01 "/><path d="M 109.91 74.01 L 98.7 74.01 L 98.7 52.17 L 78.74 17.56 L 91.5 17.56 L 104.67 42.19 L 117.43 17.56 L 129.87 17.56 L 109.91 52.17 Z M 109.91 74.01 "/><path d="M 173.55 35.15 C 173.55 29.84 170.77 27.3 166.84 26.73 C 165.62 26.56 163.9 26.48 161.85 26.48 L 153.75 26.48 L 153.75 43.82 L 161.85 43.82 C 163.9 43.82 165.62 43.74 166.84 43.58 C 170.77 43 173.55 40.47 173.55 35.15 M 185.41 35.15 C 185.41 45.54 178.38 51.35 170.2 52.33 C 167.41 52.66 165.29 52.74 162.02 52.74 L 153.75 52.74 L 153.75 74.01 L 142.46 74.01 L 142.46 17.56 L 162.02 17.56 C 165.29 17.56 167.41 17.64 170.2 17.97 C 178.79 18.96 185.41 24.76 185.41 35.15 "/><path d="M 240.71 74.01 L 199.97 74.01 L 199.97 17.56 L 239.89 17.56 L 239.89 26.4 L 211.26 26.4 L 211.26 41.29 L 237.84 41.29 L 237.84 50.2 L 211.26 50.2 L 211.26 65.09 L 240.71 65.09 Z M 240.71 74.01 "/><path d="M 275.96 42.84 C 277.93 42.84 279.32 42.84 280.55 42.76 C 285.05 42.35 288.64 40.14 288.64 34.66 C 288.64 29.18 285.62 27.21 281.2 26.64 C 279.89 26.48 278.5 26.4 276.46 26.4 L 268.19 26.4 L 268.19 42.84 Z M 301.9 74.01 L 289.54 74.01 C 288.15 70.16 287.34 66.73 286.77 61.41 C 286.03 55.36 283.73 51.68 279.16 51.35 C 277.6 51.27 276.21 51.27 274.74 51.27 L 268.19 51.27 L 268.19 74.01 L 256.91 74.01 L 256.91 17.56 L 277.52 17.56 C 280.79 17.56 282.92 17.64 285.7 17.97 C 293.88 18.95 300.51 23.21 300.51 32.95 C 300.51 40.22 296.17 44.8 289.46 46.69 C 295.03 48.81 297.15 53.48 297.8 59.77 C 298.54 66.64 299.61 70.82 301.9 74.01 "/><path d="M 114.84 115.73 L 111.77 115.73 C 110.34 108.39 105.52 103.88 97.78 103.88 C 90.27 103.88 82.06 110.05 82.06 122.93 C 82.06 136.51 89.56 142.75 97.46 142.75 C 104.18 142.75 109.87 138.8 111.37 131.54 L 114.45 131.54 C 112.71 140.23 105.92 145.28 97.23 145.28 C 86.96 145.28 78.74 137.54 78.74 123.4 C 78.74 109.73 87.51 101.43 97.94 101.43 C 107.18 101.43 113.58 107.2 114.84 115.73 "/><path d="M 160.9 144.18 L 157.9 144.18 L 157.9 135.25 L 156 139.59 C 152.77 143.46 148.42 145.28 143.52 145.28 C 135.07 145.28 130.01 140.54 129.06 133.04 C 128.83 130.9 128.75 129.48 128.75 126.09 L 128.75 102.54 L 131.75 102.54 L 131.75 125.29 C 131.75 127.82 131.83 129.72 132.07 131.85 C 132.86 138.33 136.57 142.68 143.92 142.68 C 151.27 142.68 157.9 137.46 157.9 125.61 L 157.9 102.54 L 160.9 102.54 Z M 160.9 144.18 "/><path d="M 211.62 123.4 C 211.62 112.81 206.33 103.96 196.38 103.96 C 188.48 103.96 181.68 108.54 181.68 121.74 L 181.68 125.85 C 181.68 138.72 189.27 142.75 195.66 142.75 C 204.99 142.75 211.62 135.09 211.62 123.4 M 214.94 122.93 C 214.94 137.86 205.86 145.28 195.66 145.28 C 190.84 145.28 187.13 143.86 184.05 140.54 L 181.68 135.64 L 181.68 144.18 L 178.68 144.18 L 178.68 86.11 L 181.68 86.11 L 181.68 111.31 L 184.13 106.65 C 187.53 102.86 191.4 101.43 196.69 101.43 C 207.91 101.43 214.94 110.44 214.94 122.93 "/><path d="M 260.76 144.18 L 257.76 144.18 L 257.76 135.25 L 255.86 139.59 C 252.62 143.46 248.28 145.28 243.38 145.28 C 234.93 145.28 229.87 140.54 228.92 133.04 C 228.68 130.9 228.61 129.48 228.61 126.09 L 228.61 102.54 L 231.61 102.54 L 231.61 125.29 C 231.61 127.82 231.69 129.72 231.93 131.85 C 232.71 138.33 236.43 142.68 243.78 142.68 C 251.12 142.68 257.76 137.46 257.76 125.61 L 257.76 102.54 L 260.76 102.54 Z M 260.76 144.18 "/><path d="M 304.53 114 L 301.45 114 C 299.87 107.28 296.23 103.96 289.91 103.96 C 284.38 103.96 279.88 107.2 279.88 112.65 C 279.88 118.11 284.23 120.24 290.62 121.74 C 300.18 123.95 304.93 127.11 304.93 134.14 C 304.93 141.09 298.84 145.28 290.55 145.28 C 282.57 145.28 275.93 141.33 274.9 131.85 L 277.98 131.85 C 279.25 139.91 284.38 142.75 290.78 142.75 C 296.79 142.75 301.84 139.83 301.84 134.3 C 301.84 129.01 298.61 126.64 289.36 124.43 C 282.57 122.77 276.8 120 276.8 112.89 C 276.8 106.18 282.25 101.43 290.07 101.43 C 298.92 101.43 303.42 106.89 304.53 114 "/></svg></div>
+        <p class="pitch">Hacemos que la tecnología <b>se vuelva propia.</b></p>
+        <div class="foot">
+          <ul class="creds">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 3.5 6v12l8.5 3.5 8.5-3.5V6z"/><path d="M3.5 6 12 9.5 20.5 6M12 9.5v12M3.5 18 12 14.5l8.5 3.5"/></svg>LinkedIn Talent Solutions Silver Partner</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 3.5 6v12l8.5 3.5 8.5-3.5V6z"/><path d="M3.5 6 12 9.5 20.5 6M12 9.5v12M3.5 18 12 14.5l8.5 3.5"/></svg>Apple Professional Learning Provider</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 3.5 6v12l8.5 3.5 8.5-3.5V6z"/><path d="M3.5 6 12 9.5 20.5 6M12 9.5v12M3.5 18 12 14.5l8.5 3.5"/></svg>Microsoft Partner</li>
+          </ul>
+          <ul class="contact">
+            <li>agonzalez@hypercubus.co</li>
+            <li>diana@hypercubus.co</li>
+            <li>Calle 109 # 18-16, Of. 204, Bogotá</li>
+          </ul>
+        </div>
+        <span class="edge" aria-hidden="true"></span>
+        <button class="flip" id="toFront" type="button" aria-label="Volver al frente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button>
+      </section>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">Toca la tarjeta para empezar.</p>
+
+  <nav class="actions" aria-label="Contactar a HYPERcubus">
+    <a class="btn" id="lnk-teams" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="12" height="12" rx="2"/><path d="M5.5 9.5h6M8.5 9.5V15"/><circle cx="18.5" cy="6.5" r="2"/><path d="M16.5 10.5h4a1 1 0 0 1 1 1v3.5a3 3 0 0 1-5 2.2"/></svg>
+      Teams
+    </a>
+    <a class="btn" id="lnk-email">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>
+      Correo
+    </a>
+    <a class="btn" id="lnk-linkedin" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3"/></svg>
+      LinkedIn
+    </a>
+    <a class="btn" id="lnk-web" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+      Sitio web
+    </a>
+    <button class="btn primary" id="btn-share" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+      Compartir tarjeta
+    </button>
+  </nav>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const CONTACTO = {
+    teams:    "https://teams.microsoft.com/l/chat/0/0?users=agonzalez@hypercubus.co,diana@hypercubus.co",
+    correo:   "mailto:agonzalez@hypercubus.co,diana@hypercubus.co",
+    linkedin: "https://www.linkedin.com/company/hypercubus/",
+    web:      "https://www.hypercubus.co/"
+  };
+  document.getElementById("lnk-teams").href = CONTACTO.teams;
+  document.getElementById("lnk-email").href = CONTACTO.correo;
+  document.getElementById("lnk-linkedin").href = CONTACTO.linkedin;
+  document.getElementById("lnk-web").href = CONTACTO.web;
+
+  const MINICUBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 3.5 6v12l8.5 3.5 8.5-3.5V6z"/><path d="M3.5 6 12 9.5 20.5 6M12 9.5v12M3.5 18 12 14.5l8.5 3.5"/></svg>';
+
+  /* Cada cara usa uno de los degradados del brandbook */
+  const CAT = {
+    somos:       { name: "Qué somos",                         g: ["#e6e0ff", "#9e7ffd"] },
+    hacemos:     { name: "Qué hacemos",                       g: ["#c8edff", "#00b2fc"] },
+    partners:    { name: "Partners oficiales",                g: ["#e0f4c6", "#aff04d"] },
+    trayectoria: { name: "Trayectoria",                       g: ["#d751a3", "#008bff"] },
+    porque:      { name: "Por qué como partner de apropiación", g: ["#bbedde", "#00c59d"] }
+  };
+  const PORTADA = ["#ffeae7", "#ff9899"];
+
+  const lista = (items) => '<ul class="list">' + items.map(([n, d]) =>
+    `<li><span class="n gt">${n}</span><span class="d">${d}</span></li>`).join("") + "</ul>";
+  const vinetas = (items) => '<ul class="bullets">' + items.map((t) => `<li>${MINICUBE}<span>${t}</span></li>`).join("") + "</ul>";
+
+  const INTRO = { html: "", g: ["#d751a3", "#9e7ffd"] };
+  const CARAS = [
+    { cat: "somos", html:
+      '<p class="headline">Agencia de diseño estratégico</p>' +
+      '<p class="body">Artesanos de la nueva economía. No somos una metodología: somos una forma de habitar el cambio, donde tecnología, ciencia, diseño y arte se cruzan como vértices de un cubo.</p>' },
+    { cat: "hacemos", html: lista([
+      ["Apropiación digital", "Tecnología, ciberseguridad e IA que se vuelven propias."],
+      ["Apropiación cultural", "Liderazgo, aprendizaje y experiencia del empleado."],
+      ["Experiencias e innovación", "Aprendizaje que une personas, estrategia y creatividad."]
+    ]) },
+    { cat: "partners", html: lista([
+      ["LinkedIn Talent Solutions", "Silver Partner 2026 en gestión del talento."],
+      ["Apple", "Professional Learning Provider en educación."],
+      ["Microsoft", "Partner en transformación digital."]
+    ]) },
+    { cat: "trayectoria", html:
+      '<div class="stats">' +
+        '<div class="stat"><b class="gt">11+</b><span>años</span></div>' +
+        '<div class="stat"><b class="gt">350+</b><span>proyectos</span></div>' +
+        '<div class="stat"><b class="gt">280k+</b><span>personas impactadas</span></div>' +
+      '</div>' +
+      '<p class="note"><strong>Medalla de Oro</strong>, Best Customer Training Program. Transformando en Colombia y Latinoamérica con la mayor empresa de energía del país, cinco Big Tech y dos de las tres aseguradoras más grandes del mundo.</p>' },
+    { cat: "porque", html:
+      '<p class="headline">La apropiación no es un evento</p>' + vinetas([
+        "Es una práctica viva de hábitos y experiencia.",
+        "Escuchamos y ajustamos con tus equipos, sin recetas importadas.",
+        "Medimos para aprender, con rigor y visión."
+      ]) }
+  ];
+  const CIERRE = {
+    html: '<p class="headline">Desde la idea… hasta que sucede.</p>' +
+          '<p class="body">Weird thinking, great results. Gira la tarjeta y conversemos.</p>'
+  };
+
+  const info = document.getElementById("info");
+  const chip = document.getElementById("chip");
+  const content = document.getElementById("content");
+  const hint = document.getElementById("hint");
+  const progress = document.getElementById("progress");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const segs = CARAS.map((d) => {
+    const s = document.createElement("span");
+    s.className = "seg";
+    s.style.setProperty("--a", CAT[d.cat].g[0]);
+    s.style.setProperty("--b", CAT[d.cat].g[1]);
+    progress.appendChild(s);
+    return s;
+  });
+
+  let idx = -1;
+  const seen = new Set();
+  let grad = INTRO.g;
+  let revealTo = 0;
+  let swapTimer;
+
+  function render(i) {
+    const d = i < 0 ? INTRO : i >= CARAS.length ? CIERRE : CARAS[i];
+    grad = d.cat ? CAT[d.cat].g : (d.g || PORTADA);
+    revealTo = i < 0 ? 0 : 1;
+    document.getElementById("front").classList.toggle("is-intro", i < 0);
+    const apply = () => {
+      info.style.setProperty("--g1", grad[0]);
+      info.style.setProperty("--g2", grad[1]);
+      chip.innerHTML = d.cat ? MINICUBE + CAT[d.cat].name : "";
+      content.innerHTML = d.html;
+      info.classList.remove("swap");
+    };
+    segs.forEach((s, k) => { s.classList.toggle("on", seen.has(k)); s.classList.toggle("now", k === i); });
+    if (reduce) { apply(); return; }
+    clearTimeout(swapTimer);
+    info.classList.add("swap");
+    swapTimer = setTimeout(apply, 220);
+  }
+
+  function step(dir) {
+    const n = CARAS.length;
+    if (dir > 0) idx = idx >= n ? 0 : idx + 1;
+    else idx = idx <= 0 ? n : idx - 1;
+    if (idx >= 0 && idx < n) seen.add(idx);
+    spin += dir * 2.6;
+    pulse = 1;
+    render(idx);
+    hint.textContent = seen.size < n
+      ? `Llevas ${seen.size} de ${n}. Sigue girando el cubo.`
+      : "Ya conoces HYPERcubus. Gira la tarjeta para contactarnos.";
+  }
+
+  /* ====== Interacción ====== */
+  const explore = document.getElementById("explore");
+  let dragging = false, lastX = 0, lastY = 0;
+  let dragA = 0, dragB = 0, spin = 0, pulse = 0;
+  let tiltX = 0.35, tiltY = -0.3, targetX = 0.35, targetY = -0.3;
+
+  explore.addEventListener("pointerdown", (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    explore.setPointerCapture(e.pointerId);
+  });
+  explore.addEventListener("pointermove", (e) => {
+    const r = explore.getBoundingClientRect();
+    if (dragging) {
+      dragA += (e.clientX - lastX) * 0.012;
+      dragB += (e.clientY - lastY) * 0.012;
+      lastX = e.clientX; lastY = e.clientY;
+    } else if (e.pointerType === "mouse") {
+      targetY = ((e.clientX - r.left) / r.width - 0.5) * 1.2;
+      targetX = ((e.clientY - r.top) / r.height - 0.5) * -1.0;
+    }
+  });
+  const endDrag = () => { dragging = false; };
+  explore.addEventListener("pointerup", endDrag);
+  explore.addEventListener("pointercancel", endDrag);
+  explore.addEventListener("pointerleave", () => { if (!dragging) { targetX = 0.35; targetY = -0.3; } });
+
+  let lastStep = 0;
+  explore.addEventListener("click", () => {
+    const now = performance.now();
+    if (now - lastStep < 250) return;
+    lastStep = now;
+    step(1);
+  });
+  explore.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+  });
+
+  /* ====== Voltear ====== */
+  const card = document.getElementById("card");
+  const front = document.getElementById("front");
+  const back = document.getElementById("back");
+  const toBack = document.getElementById("toBack");
+  const toFront = document.getElementById("toFront");
+  let hintBefore = "";
+  function flip(toBackSide) {
+    card.classList.toggle("is-flipped", toBackSide);
+    front.inert = toBackSide;
+    back.inert = !toBackSide;
+    if (toBackSide) { hintBefore = hint.textContent; hint.textContent = "Usa el botón de giro para volver al cubo."; }
+    else if (hintBefore) { hint.textContent = hintBefore; }
+    setTimeout(() => (toBackSide ? toFront : toBack).focus({ preventScroll: true }), reduce ? 0 : 450);
+  }
+  toBack.addEventListener("click", () => flip(true));
+  toFront.addEventListener("click", () => flip(false));
+
+  /* ====== Compartir ====== */
+  const toast = document.getElementById("toast");
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+  document.getElementById("btn-share").addEventListener("click", async () => {
+    const url = location.href.split("#")[0];
+    try {
+      if (navigator.share) { await navigator.share({ title: "HYPERcubus", text: "Agencia de diseño estratégico.", url }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); showToast("Enlace copiado. Ya puedes pegarlo."); }
+    catch (e) { showToast("Copia el enlace desde la barra de direcciones."); }
+  });
+
+  /* ====== Hipercubo + swirl de energía ====== */
+  const canvas = document.getElementById("cube");
+  const ctx = canvas.getContext("2d");
+  const verts = [];
+  for (let i = 0; i < 16; i++) verts.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
+  const edges = [];
+  for (let i = 0; i < 16; i++) for (let b = 0; b < 4; b++) { const j = i ^ (1 << b); if (i < j) edges.push([i, j]); }
+
+  let w = 0, h = 0;
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = r.width; h = r.height;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  const hex = (s) => { const n = parseInt(s.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  let c1 = hex(INTRO.g[0]), c2 = hex(INTRO.g[1]);
+  let reveal = 0;
+  const mix = (cur, tgt) => { for (let k = 0; k < 3; k++) cur[k] += (tgt[k] - cur[k]) * 0.07; };
+  const rgb = (c, a = 1) => `rgba(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0}, ${a})`;
+
+  // El swirl nace de un punto (la idea) y llega al cubo (la estructura)
+  function drawSwirl(t, cx, cy, tall) {
+    const sx = tall ? w * 0.82 : w * 0.6, sy = tall ? h * 0.84 : h * 0.86;
+    const wob = Math.sin(t * 0.9) * h * 0.06;
+    const g = ctx.createLinearGradient(sx, sy, cx, cy);
+    g.addColorStop(0, "#d751a3");
+    g.addColorStop(1, "#008bff");
+    ctx.save();
+    ctx.lineCap = "round";
+    const glow = 0.35 + pulse * 0.5;
+    for (const [lw, a] of [[h * 0.06, 0.12 * glow], [h * 0.026, 0.35 * glow], [h * 0.009, 0.95]]) {
+      ctx.globalAlpha = a * reveal;
+      ctx.strokeStyle = g;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.bezierCurveTo(sx + w * 0.14, sy - h * 0.02 + wob, cx - w * 0.16, cy + h * 0.12 - wob, cx, cy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = reveal;
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "#d751a3";
+    ctx.shadowBlur = 10 + pulse * 14;
+    ctx.beginPath(); ctx.arc(sx, sy, Math.max(2.5, h * 0.016), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  let t = 0, last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const spinNow = spin * (reduce ? 0.02 : 0.08);
+    spin -= spinNow;
+    pulse *= 0.95;
+    t += dt * (reduce ? 0.1 : 0.45) + spinNow;
+    tiltX += (targetX - tiltX) * 0.06;
+    tiltY += (targetY - tiltY) * 0.06;
+    mix(c1, hex(grad[0])); mix(c2, hex(grad[1]));
+
+    reveal += (revealTo - reveal) * (reduce ? 1 : 0.05);
+    const tall = h > w;
+    const tcx = tall ? w * 0.6 : w * 0.785, tcy = tall ? h * 0.7 : h * 0.46;
+    const icx = w * 0.5, icy = tall ? h * 0.38 : h * 0.37;
+    const cx = icx + (tcx - icx) * reveal, cy = icy + (tcy - icy) * reveal;
+    ctx.clearRect(0, 0, w, h);
+
+    // Energía pulsante detrás del cubo
+    const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, h * 0.6);
+    halo.addColorStop(0, rgb(c2, 0.22 + pulse * 0.2 + (1 - reveal) * 0.12 * (1 + Math.sin(t * 2.2))));
+    halo.addColorStop(1, rgb(c2, 0));
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, w, h);
+
+    if (reveal > 0.01) drawSwirl(t, cx, cy, tall);
+
+    const a = t + dragA, b = t * 0.62 + dragB;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const cxx = Math.cos(tiltX), sxx = Math.sin(tiltX), cyy = Math.cos(tiltY), syy = Math.sin(tiltY);
+    const scale = (tall ? w * 0.28 : h * 0.38) * (0.55 + 0.45 * reveal);
+
+    const pts = verts.map(([x, y, z, ww]) => {
+      const x1 = x * ca - ww * sa, w1 = x * sa + ww * ca;
+      const y1 = y * cb - z * sb, z1 = y * sb + z * cb;
+      const k4 = 1 / (3 - w1);
+      const X = x1 * k4, Y = y1 * k4, Z = z1 * k4;
+      const Y2 = Y * cxx - Z * sxx, Z2 = Y * sxx + Z * cxx;
+      const X2 = X * cyy + Z2 * syy, Z3 = -X * syy + Z2 * cyy;
+      const k3 = 2.6 / (2.6 - Z3);
+      return { x: cx + X2 * k3 * scale, y: cy + Y2 * k3 * scale, inner: w1 < 0, depth: Z3 };
+    });
+
+    ctx.lineCap = "round";
+    ctx.globalAlpha = reveal;
+    for (const [i, j] of edges) {
+      const p = pts[i], q = pts[j];
+      const inner = p.inner && q.inner;
+      const d = (p.depth + q.depth) * 0.5;
+      if (inner) {
+        const lg = ctx.createLinearGradient(p.x, p.y, q.x, q.y);
+        lg.addColorStop(0, rgb(c1)); lg.addColorStop(1, rgb(c2));
+        ctx.strokeStyle = lg;
+        ctx.shadowColor = rgb(c2, 0.9);
+        ctx.shadowBlur = 8 + pulse * 10;
+        ctx.lineWidth = Math.max(1.2, 1.8 * (1 + d * 0.35));
+      } else {
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 + d * 0.45})`;
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = Math.max(0.8, 1.1 * (1 + d * 0.35));
+      }
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
